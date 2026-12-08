@@ -1,0 +1,6 @@
+playwright>=1.49
+beautifulsoup4>=4.12
+PyYAML>=6.0
+python-dotenv>=1.0
+requests>=2.32
+winotify>=1.1.0

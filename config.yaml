@@ -1,0 +1,71 @@
+# 拓元票券監測器設定
+#
+# 修改後存檔，重新啟動 watch 即可生效。
+
+event_name: "2027 大港開唱"
+
+# 要監測的區域頁（大港人優先購）
+url: "https://tixcraft.com/ticket/area/27_megaport/24352"
+
+# 檢查間隔（秒）。不建議低於 8 秒，避免造成對方負擔或被判定異常。
+interval_seconds: 10
+# 每次間隔隨機增減，讓請求不要過於規律
+jitter_seconds: 3
+
+# 程式啟動時，若已經有票，是否發一次通知
+notify_on_start: true
+# 同一個票種的通知冷卻時間（秒）
+notify_cooldown_seconds: 60
+
+# 等待手動驗證的提醒間隔（秒）
+verify_wait_seconds: 600
+
+# 要監測的票種。match 是「列文字包含這個字串」就算命中。
+# 如果頁面上的名稱不一樣，先用 list 指令確認，再改這裡。
+# 若名稱是分類標題（例如「雙日聯票 $4,600」），會自動加總底下的區域。
+targets:
+  - name: "雙日聯票"
+    match: "雙日聯票"
+  - name: "船鳴套票"
+    match: "船鳴套票"
+
+notify:
+  # Windows 右下角通知（建議開啟）
+  windows_toast: true
+  # 通知音效
+  sound: true
+
+  # Telegram（可選）
+  # 1. 跟 @BotFather 建立 bot，取得 token，放到 .env 的 TELEGRAM_BOT_TOKEN
+  # 2. 跟 bot 說一句話，取得 chat_id 填在這裡
+  # 3. 把 enabled 改成 true
+  telegram:
+    enabled: false
+    chat_id: ""
+
+  # ntfy 手機推播（可選，最簡單）
+  # 1. 手機安裝 ntfy App
+  # 2. 訂閱一個只有你知道的 topic，例如 "tixcraft-sce-7f3a9c"
+  # 3. 這裡填一樣的 topic，enabled 改 true
+  ntfy:
+    enabled: false
+    server: "https://ntfy.sh"
+    topic: ""
+
+  # Discord 頻道通知（可選）
+  # 取得 webhook：Discord 伺服器設定 → 整合 → Webhook → 新 Webhook → 複製網址
+  # 網址建議放在 .env 的 DISCORD_WEBHOOK_URL，不要直接寫在這裡
+  discord:
+    enabled: true
+    # 留空就會讀 .env 的 DISCORD_WEBHOOK_URL
+    webhook_url: ""
+    # 可選：要 tag 的人或身分組，例如 "<@123456789012345678>" 或 "<@&123...>"
+    mention: ""
+
+browser:
+  # 使用你電腦上的 Edge，不需要額外下載瀏覽器
+  channel: "msedge"
+  # 不要改成 true。headless 很容易被網站判定為機器人。
+  headless: false
+  # 登入狀態會保存在這個資料夾
+  profile_dir: "browser-profile"

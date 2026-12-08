@@ -1,0 +1,10 @@
+.venv/
+browser-profile/
+logs/
+state.json
+.monitor.lock
+.env
+_smoke*
+_smoke-profile/
+__pycache__/
+*.pyc
