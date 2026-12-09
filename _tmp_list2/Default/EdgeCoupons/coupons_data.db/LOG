@@ -1,0 +1,5 @@
+2026/12/09-16:13:21.278 a68 Creating DB C:\Users\SCE\Documents\預設專案\tixcraft-monitor\_tmp_list2\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/12/09-16:13:21.307 a68 Reusing MANIFEST C:\Users\SCE\Documents\預設專案\tixcraft-monitor\_tmp_list2\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/12/09-16:13:23.039 8e8 Level-0 table #5: started
+2026/12/09-16:13:23.042 8e8 Level-0 table #5: 683273 bytes OK
+2026/12/09-16:13:23.045 8e8 Delete type=0 #3

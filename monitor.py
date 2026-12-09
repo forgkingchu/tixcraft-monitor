@@ -90,6 +90,27 @@ class NeedsAuth(Exception):
     """頁面需要登入或輸入 CODE，但程式無法自動完成。"""
 
 
+class ConfigLoader(yaml.SafeLoader):
+    """拒絕重複鍵，避免 config.yaml 同一層寫了兩次 match 而默默蓋掉。"""
+
+
+def _no_duplicate_mapping(loader: yaml.SafeLoader, node: yaml.nodes.MappingNode, deep: bool = False) -> dict:
+    mapping: dict = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in mapping:
+            raise ValueError(f"重複的設定鍵「{key}」")
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+ConfigLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _no_duplicate_mapping,
+)
+_ConfigLoader = ConfigLoader
+
+
 class PageGone(Exception):
     """使用者關閉了瀏覽器視窗。"""
 
@@ -148,11 +169,20 @@ def deep_merge(base: dict, override: dict) -> dict:
 def load_config(path: Path) -> dict[str, Any]:
     if not path.exists():
         raise SystemExit(f"找不到設定檔：{path}")
-    with path.open("r", encoding="utf-8-sig") as fh:
-        raw = yaml.safe_load(fh) or {}
+    try:
+        with path.open("r", encoding="utf-8-sig") as fh:
+            raw = yaml.load(fh, Loader=_ConfigLoader) or {}
+    except Exception as exc:
+        raise SystemExit(f"config.yaml 格式有誤：{exc}")
     cfg = deep_merge(copy.deepcopy(DEFAULT_CONFIG), raw)
 
-    for target in cfg.get("targets", []):
+    for index, target in enumerate(cfg.get("targets", [])):
+        unknown = set(target) - {"name", "match"}
+        if unknown:
+            raise SystemExit(
+                f"config.yaml 第 {index + 1} 個 target 有無法辨識的欄位："
+                f"{', '.join(sorted(unknown))}（只能使用 name 與 match）"
+            )
         if not target.get("name"):
             raise SystemExit("config.yaml 的 targets 每一項都必須有 name")
         if "match" not in target:
@@ -1004,6 +1034,24 @@ def cmd_watch(cfg: dict[str, Any], args: argparse.Namespace, logger: logging.Log
                     logger.info(summary_line(snapshot))
 
                     if first_run:
+                        missing = [name for name, snap in snapshot.items() if not snap["found"]]
+                        if missing:
+                            logger.warning(
+                                "找不到設定的票種：%s（以下是頁面實際列文字，供除錯）",
+                                "、".join(missing),
+                            )
+                            for row in rows[:40]:
+                                logger.info("  列：%s", row["text"])
+                            try:
+                                dump_path = (
+                                    LOG_DIR
+                                    / f"dump-missing-{datetime.now():%Y%m%d-%H%M%S}.html"
+                                )
+                                LOG_DIR.mkdir(parents=True, exist_ok=True)
+                                dump_path.write_text(html, encoding="utf-8")
+                                logger.info("已儲存頁面 HTML：%s", dump_path)
+                            except Exception:
+                                pass
                         if not any(snap["found"] for snap in snapshot.values()):
                             logger.warning(
                                 "設定的票種名稱在頁面上找不到。請執行 list 指令確認實際名稱。"

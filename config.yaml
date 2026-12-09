@@ -4,8 +4,8 @@
 
 event_name: "2027 大港開唱"
 
-# 要監測的區域頁（大港人優先購）
-url: "https://tixcraft.com/ticket/area/27_megaport/24352"
+# 要監測的區域頁（現在改為「一般預售」，原本 24352 是 大港人專區）
+url: "https://tixcraft.com/ticket/area/27_megaport/24353"
 
 # 檢查間隔（秒）。不建議低於 8 秒，避免造成對方負擔或被判定異常。
 interval_seconds: 10
@@ -28,7 +28,10 @@ targets:
     match: "雙日聯票"
   - name: "船鳴套票"
     match: "船鳴套票"
-
+  - name: "3/20單日票"
+    match: "3/20"
+  - name: "3/21單日票"
+    match: "3/21"
 notify:
   # Windows 右下角通知（建議開啟）
   windows_toast: true
